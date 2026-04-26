@@ -7,35 +7,13 @@ def _parse(line):
 	parts = line.split(' ')
 	return {'start': parts[0][:-1], 'end': parts[1:]}
 
-def silver(input_lines):
-	nodes_list = Util.input.ParseInputLines(input_lines, _parse)
-	nodes = {}
-	for i in nodes_list:
-		nodes[i['start']] = {'destinations': i['end'], 'pathways': None}
-	# handle the last node in list if all dependencies are calculated, if not, add dependencies to list
-	queue = ['you']
-	while len(queue) > 0:
-		is_calculated = True
-		possible_pathways = 0
-		for destination in nodes[queue[-1]]['destinations']:
-			if destination == 'out':
-				possible_pathways += 1
-			elif nodes[destination]['pathways'] != None:
-				possible_pathways += nodes[destination]['pathways']
-			else:
-				is_calculated = False
-				queue.append(destination)
-		if is_calculated:
-			nodes[queue.pop()]['pathways'] = possible_pathways
-	return nodes['you']['pathways']
-	
-def gold(input_lines):
+def _calculate_pathways(input_lines, start_node):
 	nodes_list = Util.input.ParseInputLines(input_lines, _parse)
 	nodes = {}
 	for i in nodes_list:
 		nodes[i['start']] = {'destinations': i['end'], 'pathways': None, 'pathways_dac': None, 'pathways_fft': None, 'pathways_both': None}
 	# handle the last node in list if all dependencies are calculated, if not, add dependencies to list
-	queue = ['svr']
+	queue = [start_node]
 	while len(queue) > 0:
 		current_node = queue[-1]
 		is_calculated = True
@@ -71,4 +49,13 @@ def gold(input_lines):
 				nodes[current_node]['pathways_fft'] = pathways_fft
 				nodes[current_node]['pathways_both'] = pathways_both
 			queue.pop()
+	return nodes
+
+def silver(input_lines):
+	nodes = _calculate_pathways(input_lines, 'you')
+	return nodes['you']['pathways'] + nodes['you']['pathways_dac'] + nodes['you']['pathways_fft'] + nodes['you']['pathways_both']
+
+	
+def gold(input_lines):
+	nodes = _calculate_pathways(input_lines, 'svr')
 	return nodes['svr']['pathways_both']
