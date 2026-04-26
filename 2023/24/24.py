@@ -1,6 +1,6 @@
 import math
 import Util.input
-import Util.math
+import Util.Matrix
 
 def getInput(filename):
 	return Util.input.LoadInput(Util.input.GetInputFile(__file__, filename))
@@ -45,72 +45,48 @@ def silver(input_lines):
 			result += 1
 	return result
 
-def _subtract(matrix, line_a, line_b, multiplier):
-	for i in range(len(matrix[line_a])):
-		matrix[line_b][i] = matrix[line_b][i] - matrix[line_a][i] * multiplier
-
-def _multiply(matrix, line, multiplier):
-	for i in range(len(matrix[line])):
-		matrix[line][i] *= multiplier
-
-def _divide(matrix, line, divisor):
-	for i in range(len(matrix[line])):
-		matrix[line][i] //= divisor
-
-def _makeZero(matrix, line_int, line_zero, col):
-	if matrix[line_zero][col] % matrix[line_int][col] == 0:
-		_subtract(matrix, line_int, line_zero, matrix[line_zero][col] // matrix[line_int][col])
-	else:
-		mult = Util.math.lcm(abs(matrix[line_zero][col]), abs(matrix[line_int][col]))
-		mult_zero = mult // matrix[line_zero][col]
-		mult_int = mult // matrix[line_int][col]
-		_multiply(matrix, line_zero, mult_zero)
-		_multiply(matrix, line_int, mult_int)
-		_subtract(matrix, line_int, line_zero, matrix[line_zero][col] // matrix[line_int][col])
-		_divide(matrix, line_int, mult_int)
-
-
 def _gausianElimination(e1, e2, e3, e4, e5):
 	# out of 5 line definitions the point is to get 4 line equations with 4 variables
 	# variables in order: vx, px, vy, py
-	matrix = [[0 for _ in range(5)] for _ in range(4)]
-	matrix[0][0] = e1['py'] - e2['py']
-	matrix[0][1] = e2['vy'] - e1['vy']
-	matrix[0][2] = e2['px'] - e1['px']
-	matrix[0][3] = e1['vx'] - e2['vx']
-	matrix[0][4] = e2['px'] * e2['vy'] - e2['py'] * e2['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
-	matrix[1][0] = e1['py'] - e3['py']
-	matrix[1][1] = e3['vy'] - e1['vy']
-	matrix[1][2] = e3['px'] - e1['px']
-	matrix[1][3] = e1['vx'] - e3['vx']
-	matrix[1][4] = e3['px'] * e3['vy'] - e3['py'] * e3['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
-	matrix[2][0] = e1['py'] - e4['py']
-	matrix[2][1] = e4['vy'] - e1['vy']
-	matrix[2][2] = e4['px'] - e1['px']
-	matrix[2][3] = e1['vx'] - e4['vx']
-	matrix[2][4] = e4['px'] * e4['vy'] - e4['py'] * e4['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
-	matrix[3][0] = e1['py'] - e5['py']
-	matrix[3][1] = e5['vy'] - e1['vy']
-	matrix[3][2] = e5['px'] - e1['px']
-	matrix[3][3] = e1['vx'] - e5['vx']
-	matrix[3][4] = e5['px'] * e5['vy'] - e5['py'] * e5['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
-	_makeZero(matrix, 0, 1, 0)
-	_makeZero(matrix, 0, 2, 0)
-	_makeZero(matrix, 0, 3, 0)
-	_makeZero(matrix, 1, 2, 1)
-	_makeZero(matrix, 1, 3, 1)
-	_makeZero(matrix, 2, 3, 2)
-	_divide(matrix, 3, matrix[3][3])
-	_makeZero(matrix, 3, 2, 3)
-	_divide(matrix, 2, matrix[2][2])
-	_makeZero(matrix, 3, 1, 3)
-	_makeZero(matrix, 2, 1, 2)
-	_divide(matrix, 1, matrix[1][1])
-	_makeZero(matrix, 3, 0, 3)
-	_makeZero(matrix, 2, 0, 2)
-	_makeZero(matrix, 1, 0, 1)
-	_divide(matrix, 0, matrix[0][0])
-	return {'vx': matrix[0][4], 'px': matrix[1][4], 'vy': matrix[2][4], 'py': matrix[3][4]}
+	matrix = Util.Matrix.Matrix(4, 5)
+	# matrix = [[0 for _ in range(5)] for _ in range(4)]
+	matrix[0, 0] = e1['py'] - e2['py']
+	matrix[0, 1] = e2['vy'] - e1['vy']
+	matrix[0, 2] = e2['px'] - e1['px']
+	matrix[0, 3] = e1['vx'] - e2['vx']
+	matrix[0, 4] = e2['px'] * e2['vy'] - e2['py'] * e2['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
+	matrix[1, 0] = e1['py'] - e3['py']
+	matrix[1, 1] = e3['vy'] - e1['vy']
+	matrix[1, 2] = e3['px'] - e1['px']
+	matrix[1, 3] = e1['vx'] - e3['vx']
+	matrix[1, 4] = e3['px'] * e3['vy'] - e3['py'] * e3['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
+	matrix[2, 0] = e1['py'] - e4['py']
+	matrix[2, 1] = e4['vy'] - e1['vy']
+	matrix[2, 2] = e4['px'] - e1['px']
+	matrix[2, 3] = e1['vx'] - e4['vx']
+	matrix[2, 4] = e4['px'] * e4['vy'] - e4['py'] * e4['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
+	matrix[3, 0] = e1['py'] - e5['py']
+	matrix[3, 1] = e5['vy'] - e1['vy']
+	matrix[3, 2] = e5['px'] - e1['px']
+	matrix[3, 3] = e1['vx'] - e5['vx']
+	matrix[3, 4] = e5['px'] * e5['vy'] - e5['py'] * e5['vx'] - e1['px'] * e1['vy'] + e1['py'] * e1['vx'] 
+	matrix.MakeZero(0, 1, 0)
+	matrix.MakeZero(0, 2, 0)
+	matrix.MakeZero(0, 3, 0)
+	matrix.MakeZero(1, 2, 1)
+	matrix.MakeZero(1, 3, 1)
+	matrix.MakeZero(2, 3, 2)
+	matrix.Divide(3, matrix[3, 3])
+	matrix.MakeZero(3, 2, 3)
+	matrix.Divide(2, matrix[2, 2])
+	matrix.MakeZero(3, 1, 3)
+	matrix.MakeZero(2, 1, 2)
+	matrix.Divide(1, matrix[1, 1])
+	matrix.MakeZero(3, 0, 3)
+	matrix.MakeZero(2, 0, 2)
+	matrix.MakeZero(1, 0, 1)
+	matrix.Divide(0, matrix[0, 0])
+	return {'vx': matrix[0, 4], 'px': matrix[1, 4], 'vy': matrix[2, 4], 'py': matrix[3, 4]}
 
 def gold(input_lines):
 	hail = Util.input.ParseInputLines(input_lines, _parse)
