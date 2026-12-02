@@ -38,6 +38,10 @@ class Frequency:
 	def orderedValues(self):
 		return sorted(list(self.counts.values()), reverse=True)
 
+	def orderedKeys(self):
+		sorted_items = sorted(list(self.counts.items()), key=lambda x: x[1], reverse=True)
+		return [i[0] for i in sorted_items]
+
 	def orderedByValue(self):
 		sorted_items = sorted(list(self.counts.items()), key=lambda x: x[1], reverse=True)
 		return self._constructString(sorted_items)		
