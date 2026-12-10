@@ -88,3 +88,8 @@ def PrintTable(table):
 	'''Debugging helper'''
 	for line in table:
 		print(''.join([str(i) for i in line]))
+
+def PrintTable(table, accessor):
+	'''Debugging helper'''
+	for line in table:
+		print(''.join([accessor(i) for i in line]))
