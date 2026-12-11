@@ -84,6 +84,14 @@ def Count(table, value):
 				count += 1
 	return count
 
+def Count(table, value, accessor):
+	count = 0
+	for line in table:
+		for col in line:
+			if accessor(col) == value:
+				count += 1
+	return count
+
 def PrintTable(table):
 	'''Debugging helper'''
 	for line in table:
