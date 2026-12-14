@@ -84,7 +84,7 @@ def Count(table, value):
 				count += 1
 	return count
 
-def Count(table, value, accessor):
+def CountAccessor(table, value, accessor):
 	count = 0
 	for line in table:
 		for col in line:
@@ -92,12 +92,20 @@ def Count(table, value, accessor):
 				count += 1
 	return count
 
+def Find(table, value):
+	positions = []
+	for i, line in enumerate(table):
+		for j, col in enumerate(line):
+			if col == value:
+				positions.append((i, j))
+	return positions
+
 def PrintTable(table):
 	'''Debugging helper'''
 	for line in table:
 		print(''.join([str(i) for i in line]))
 
-def PrintTable(table, accessor):
+def PrintTableAccessor(table, accessor):
 	'''Debugging helper'''
 	for line in table:
 		print(''.join([accessor(i) for i in line]))

@@ -182,7 +182,7 @@ def _contains_partial_loop(board, alternatives, location):
 		if current_cell[OBJECT] == EMPTY:
 			return False
 		if location == next_location:
-			return Util.directions.Count(board, WALL, lambda x: x[OBJECT]) + path_length != len(board) * len(board[0])
+			return Util.directions.CountAccessor(board, WALL, lambda x: x[OBJECT]) + path_length != len(board) * len(board[0])
 		next_directions = [direction for direction in current_cell[DIRECTIONS] if direction != Util.directions.Inverse(next_direction)]
 		if len(next_directions) != 1:
 			print('Something went wrong in _contains_partial_loop, not exactly 1 direction to follow')
