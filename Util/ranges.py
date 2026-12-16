@@ -23,6 +23,9 @@ class Span:
 	def isIntersecting(self, span):
 		return span.end > self.start and self.end > span.start
 
+	def isTouching(self, span):
+		return span.end == self.start or self.end == span.start
+
 	def intersection(self, span):
 		if span.end <= self.start or self.end <= span.start:
 			return []
@@ -51,8 +54,9 @@ class Span:
 		return [Span(self.start, position), Span(position, self.end)]
 
 	def move(self, offset):
-		self.start += offset
-		self.end += offset
+		if self.start != None and self.end != None:
+			self.start += offset
+			self.end += offset
 		return self
 
 class Spans:
@@ -98,10 +102,10 @@ class Spans:
 		if spans == None:
 			all_spans = sorted(self.spans)
 		else:	
-			all_spans = sorted(self.spans + spans.spans)
+			all_spans = sorted([i for i in self.spans + spans.spans if (i.start != None and i.end != None)])
 		i = 0
 		while i < len(all_spans) - 1:
-			if all_spans[i].isIntersecting(all_spans[i + 1]):
+			if all_spans[i].isIntersecting(all_spans[i + 1]) or all_spans[i].isTouching(all_spans[i + 1]):
 				all_spans = all_spans[:i] + all_spans[i].union(all_spans[i + 1]) + all_spans[i + 2:]
 			else:
 				i += 1
